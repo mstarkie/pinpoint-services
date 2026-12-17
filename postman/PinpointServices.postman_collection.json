@@ -1,0 +1,198 @@
+{
+  "info": {
+    "name": "Pinpoint Services - Stub Operations",
+    "description": "Selected-marker report operations. All results are simulated. Run create, upload, then either email request. Change Idempotency-Key when changing an intended operation's arguments.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "reportId",
+      "value": ""
+    },
+    {
+      "key": "uploadId",
+      "value": ""
+    },
+    {
+      "key": "createRequestKey",
+      "value": "demo-create-1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/actuator/health"
+      }
+    },
+    {
+      "name": "Operation catalog",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/operations"
+      }
+    },
+    {
+      "name": "Create inspection report",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{createRequestKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"marker\": {\n    \"markerId\": \"a0fc8229-67eb-4bcf-b333-11b236b60000\",\n    \"title\": \"Loose mounting bracket\",\n    \"severity\": \"Medium\",\n    \"status\": \"Open\",\n    \"notes\": \"The bracket moves slightly when touched. One fastener appears loose.\"\n  },\n  \"reportTitle\": \"Mounting bracket inspection\",\n  \"templateId\": \"inspection-standard\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v1/inspection-reports"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Successful simulated operation', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().simulated).to.eql(true); });",
+              "if (pm.response.code === 200) { pm.collectionVariables.set('reportId', pm.response.json().reportId); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read inspection report",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/inspection-reports/{{reportId}}"
+      }
+    },
+    {
+      "name": "Upload inspection report",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "upload-{{reportId}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"destinationId\": \"inspection-reports\",\n  \"fileName\": \"mounting-bracket-inspection.docx\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v1/inspection-reports/{{reportId}}/uploads"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Successful simulated operation', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().simulated).to.eql(true); });",
+              "if (pm.response.code === 200) { pm.collectionVariables.set('uploadId', pm.response.json().uploadId); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Email inspection report - attachment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "email-attachment-{{reportId}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"recipients\": [\n    \"reviewer@example.com\"\n  ],\n  \"subject\": \"Mounting bracket inspection for review\",\n  \"message\": \"Please review the attached inspection report.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v1/inspection-reports/{{reportId}}/emails"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Successful simulated operation', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().simulated).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Email inspection report - link",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "email-link-{{uploadId}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"recipients\": [\n    \"reviewer@example.com\"\n  ],\n  \"subject\": \"Mounting bracket inspection for review\",\n  \"message\": \"Please review the inspection report at the included link.\",\n  \"uploadId\": \"{{uploadId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v1/inspection-reports/{{reportId}}/emails"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Successful simulated operation', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().simulated).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "properties": [
+    {
+      "name": "pinpoint.services.proposals.base-url",
+      "type": "java.net.URI",
+      "defaultValue": "http://127.0.0.1:8081",
+      "description": "Trusted proposal service base URL used to retrieve stored arguments when a user confirms a proposal. No operation arguments are accepted from the confirming client."
+    },
+    {
+      "name": "pinpoint.services.proposals.read-timeout",
+      "type": "java.time.Duration",
+      "defaultValue": "10s",
+      "description": "Maximum time to retrieve an already-generated proposal. This lookup does not run the LLM again."
+    },
+    {
+      "name": "pinpoint.services.provider",
+      "type": "java.lang.String",
+      "defaultValue": "stub",
+      "description": "Enterprise service adapter implementation to activate. The stub implementation logs simulated document, upload, and email operations without contacting enterprise systems. Currently supported value: stub."
+    }
+  ],
+  "hints": [
+    {
+      "name": "pinpoint.services.provider",
+      "values": [
+        { "value": "stub", "description": "Simulate all three enterprise operations locally." }
+      ]
+    }
+  ]
+}
